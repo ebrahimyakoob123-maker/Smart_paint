@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Smart Paint{% endblock %}
+
+{% block content %}
+<h2 class="page-title" data-i18n="est_title">حساب تكلفة دهان الشقة</h2>
+
+<div class="estimate-layout">
+
+  <form id="estimateForm" class="form-stack" autocomplete="off">
+
+    <section class="card step-card">
+      <div class="step-head"><span class="step-num">1</span><h3 data-i18n="step_work">نوع الشغل</h3></div>
+      <div class="option-cards">
+        <label class="option-card">
+          <input type="radio" name="work_type" value="renovation" checked>
+          <span class="option-title" data-i18n="work_renov">تجديد</span>
+          <span class="option-sub">{{ settings.labor_renovation|int }} <span data-i18n="per_sqm_labor">جنيه/م² عمالة</span></span>
+        </label>
+        <label class="option-card">
+          <input type="radio" name="work_type" value="plastering">
+          <span class="option-title" data-i18n="work_plast">تأسيس وتشطيب</span>
+          <span class="option-sub">{{ settings.labor_plastering|int }} <span data-i18n="per_sqm_labor">جنيه/م² عمالة</span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card step-card">
+      <div class="step-head"><span class="step-num">2</span><h3 data-i18n="step_tier">فئة الخامات</h3></div>
+      <div class="option-cards">
+        {% set tier_labels = {'economic': 'اقتصادي', 'standard': 'متوسط', 'luxury': 'عالي'} %}
+        {% for t in tiers %}
+        <label class="option-card">
+          <input type="radio" name="paint_type" value="{{ t.tier }}" {{ 'checked' if t.tier == 'economic' }}>
+          <span class="option-title" data-i18n="tier_{{ t.tier }}">{{ tier_labels[t.tier] }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card step-card">
+      <div class="step-head"><span class="step-num">3</span><h3 data-i18n="step_rooms">الغرف</h3></div>
+      <p class="muted" data-i18n="rooms_hint">حدد تفاصيل شقتك وادخل الأبعاد بالمتر.</p>
+
+      <div class="room-types">
+        <div class="room-type" data-type="bedroom" data-walls="1">
+          <label class="room-type-head">
+            <input type="checkbox" class="type-check">
+            <span>🛏 <span data-i18n="room_bedroom">غرف النوم</span></span>
+          </label>
+          <div class="room-type-body hidden">
+            <div class="rooms-list"></div>
+            <button type="button" class="btn btn-outline btn-small add-room" data-i18n="add_bedroom">+ إضافة غرفة</button>
+          </div>
+        </div>
+
+        <div class="room-type" data-type="reception" data-walls="1">
+          <label class="room-type-head">
+            <input type="checkbox" class="type-check">
+            <span>🛋 <span data-i18n="room_reception">الريسبشن</span></span>
+          </label>
+          <div class="room-type-body hidden">
+            <div class="rooms-list"></div>
+            <button type="button" class="btn btn-outline btn-small add-room" data-i18n="add_reception">+ إضافة ريسبشن</button>
+          </div>
+        </div>
+
+        <div class="room-type" data-type="bathroom" data-walls="0">
+          <label class="room-type-head">
+            <input type="checkbox" class="type-check">
+            <span>🚿 <span data-i18n="room_bathroom">الحمامات</span></span>
+          </label>
+          <div class="room-type-body hidden">
+            <div class="rooms-list"></div>
+            <button type="button" class="btn btn-outline btn-small add-room" data-i18n="add_bathroom">+ إضافة حمام</button>
+          </div>
+        </div>
+
+        <div class="room-type" data-type="kitchen" data-walls="0">
+          <label class="room-type-head">
+            <input type="checkbox" class="type-check">
+            <span>🍳 <span data-i18n="room_kitchen">المطبخ</span></span>
+          </label>
+          <div class="room-type-body hidden">
+            <div class="rooms-list"></div>
+            <button type="button" class="btn btn-outline btn-small add-room" data-i18n="add_kitchen">+ إضافة مطبخ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card step-card">
+      <div class="step-head"><span class="step-num">4</span><h3 data-i18n="step_contact">بيانات التواصل</h3></div>
+      <div class="form-row">
+        <label><span data-i18n="name">الاسم</span>
+          <input type="text" name="customer_name" placeholder="اسمك" data-i18n-ph="ph_name">
+        </label>
+        <label><span data-i18n="phone">رقم الهاتف</span>
+          <input type="tel" name="phone" placeholder="01xxxxxxxxx" data-i18n-ph="ph_phone">
+        </label>
+      </div>
+
+      <div id="formError" class="alert error hidden"></div>
+
+      <button type="submit" id="submitBtn" class="btn btn-primary btn-block" data-i18n="submit">
+        إرسال الطلب واستلام عرض السعر
+      </button>
+    </section>
+  </form>
+
+  <aside class="card result-card">
+    <h3 data-i18n="result_title">التقدير</h3>
+    <p id="resultHint" class="muted" data-i18n="hint_default">علّم على غرفة وادخل أبعادها وهتظهر النتيجة هنا فوراً.</p>
+
+    <table id="resultBox" class="result-table hidden">
+      <tr><td data-i18n="l_area">إجمالي المساحة</td><td><span id="r_area">0</span> <span data-i18n="sqm">م²</span></td></tr>
+      <tr><td data-i18n="l_putty">المعجون</td><td><span id="r_putty">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr><td data-i18n="l_sealer">السيلر</td><td><span id="r_sealer">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr><td data-i18n="l_paint">الدهان</td><td><span id="r_paint">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr><td data-i18n="l_extras">سنفرة وتيب</td><td><span id="r_extras">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr class="subtotal"><td data-i18n="l_material">إجمالي الخامات</td><td><span id="r_material">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr class="subtotal"><td data-i18n="l_labor">العمالة</td><td><span id="r_labor">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+      <tr class="total"><td data-i18n="l_total">الإجمالي</td><td><span id="r_total">0</span> <span data-i18n="egp">جنيه</span></td></tr>
+    </table>
+
+    <div id="successBox" class="alert success hidden">
+      <p data-i18n="success_msg">تم إرسال طلبك بنجاح. هنتواصل معاك قريباً لتأكيد الموعد.</p>
+      <a id="pdfLink" class="btn btn-primary btn-block" href="#" data-i18n="pdf_btn">📄 تحميل عرض السعر PDF</a>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

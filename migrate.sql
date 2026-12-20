@@ -1,0 +1,4 @@
+
+ALTER TABLE requests
+  ADD COLUMN result_json LONGTEXT NULL,
+  ADD COLUMN pdf_token VARCHAR(64) NULL;

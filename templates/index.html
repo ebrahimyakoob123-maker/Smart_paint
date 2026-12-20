@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Smart Paint{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1 data-i18n="hero_title">تقدير ذكي لتكلفة دهان شقتك</h1>
+    <p data-i18n="hero_text">احسب كميات الخامات والعمالة بدقة بناءً على أبعاد الغرف ودرجات RAL، مع إمكانية تصدير عرض سعر منظم بصيغة PDF.</p>
+
+    <div class="cta-grid">
+      <div class="cta-item">
+        <div class="cta-thumb">
+          <img src="{{ url_for('static', filename='images/calc-icon.jpg') }}" alt="">
+        </div>
+        <a class="btn btn-primary btn-block" href="{{ url_for('estimate') }}" data-i18n="btn_start">ابدأ حساب التكلفة</a>
+      </div>
+      <div class="cta-item">
+        <div class="cta-thumb">
+          <img src="{{ url_for('static', filename='images/ral-icon.jpg') }}" alt="">
+        </div>
+        <a class="btn btn-outline btn-block" href="{{ url_for('catalog') }}" data-i18n="btn_ral">استعراض ألوان RAL</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-image">
+    <img src="{{ url_for('static', filename='images/hero.jpg') }}" alt="Smart Paint">
+  </div>
+</section>
+
+<section class="features">
+  <div class="card feature-card">
+    <h3 data-i18n="f1_t">حساب دقيق</h3>
+    <p data-i18n="f1_d">تقدير للخامات والعمالة حسب المساحات الفعلية ومعدلات السوق.</p>
+  </div>
+  <div class="card feature-card">
+    <h3 data-i18n="f2_t">كتالوج ألوان RAL</h3>
+    <p data-i18n="f2_d">استعراض الدرجات الدافئة والباردة والمحايدة ومعاينتها على غرف نموذجية.</p>
+  </div>
+  <div class="card feature-card">
+    <h3 data-i18n="f3_t">تقرير PDF</h3>
+    <p data-i18n="f3_d">إصدار ملخص واضح للتكاليف والكميات جاهز للمراجعة أو المشاركة.</p>
+  </div>
+</section>
+{% endblock %}

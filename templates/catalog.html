@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Smart Paint - RAL{% endblock %}
+
+{% block content %}
+<h2 class="page-title" data-i18n="catalog_title">كتالوج الألوان</h2>
+
+<div class="filters">
+  <a class="filter {{ 'active' if active == 'all' }}" href="{{ url_for('catalog') }}" data-i18n="f_all">الكل</a>
+  <a class="filter {{ 'active' if active == 'warm' }}" href="{{ url_for('catalog', category='warm') }}" data-i18n="f_warm">دافئة</a>
+  <a class="filter {{ 'active' if active == 'cool' }}" href="{{ url_for('catalog', category='cool') }}" data-i18n="f_cool">باردة</a>
+  <a class="filter {{ 'active' if active == 'neutral' }}" href="{{ url_for('catalog', category='neutral') }}" data-i18n="f_neutral">محايدة</a>
+</div>
+
+<div class="color-grid">
+  {% for c in colors %}
+  <button type="button" class="color-item"
+          data-category="{{ c.category }}"
+          data-name="{{ c.name }}"
+          data-ral="{{ c.ral_code }}"
+          data-hex="{{ c.hex_code }}">
+    <span class="color-circle" data-hex="{{ c.hex_code }}"></span>
+    <span class="color-hex">{{ c.hex_code }}</span>
+    <span class="color-ral">{{ c.ral_code }}</span>
+  </button>
+  {% else %}
+  <p data-i18n="no_colors">لا توجد ألوان في هذه الفئة.</p>
+  {% endfor %}
+</div>
+
+<div id="roomModal" class="modal hidden">
+  <div class="modal-content">
+    <button type="button" id="closeModal" class="modal-close">✕</button>
+    <div class="modal-header">
+      <span id="modalCircle" class="color-circle small"></span>
+      <div>
+        <h3 id="modalTitle"></h3>
+        <p id="modalSub"></p>
+      </div>
+    </div>
+    <p class="modal-note" data-i18n="modal_note">صورة غرفة بألوان من نفس الفئة :</p>
+    <div id="modalImages" class="room-images"></div>
+  </div>
+</div>
+
+<script>
+  window.IMAGES_BASE = "{{ url_for('static', filename='images/') }}";
+  document.querySelectorAll('.color-circle[data-hex]').forEach((circle) => {
+    circle.style.backgroundColor = circle.dataset.hex;
+  });
+</script>
+{% endblock %}

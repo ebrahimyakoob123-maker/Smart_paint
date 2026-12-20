@@ -1,0 +1,78 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}تعديل الأسعار{% endblock %}
+
+{% block content %}
+{% set tier_labels = {'economic': 'اقتصادي', 'standard': 'متوسط', 'luxury': 'عالي'} %}
+
+<h2 class="page-title">تعديل الأسعار</h2>
+
+<form method="post" class="card form-card">
+  <h3>أسعار الخامات لكل فئة</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>الفئة</th><th>سعر بستلة الدهان</th><th>سعر سكينة المعجون</th></tr>
+      </thead>
+      <tbody>
+        {% for key in ['economic', 'standard', 'luxury'] %}
+        <tr>
+          <td>{{ tier_labels[key] }}</td>
+          <td><input type="number" step="0.01" min="0.01" name="paint_{{ key }}"
+                     value="{{ tiers[key].paint_price }}" required></td>
+          <td><input type="number" step="0.01" min="0.01" name="putty_{{ key }}"
+                     value="{{ tiers[key].putty_price }}" required></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>التغطية (م² لكل وحدة)</h3>
+  <div class="form-row">
+    <label>بستلة الدهان (للوش)
+      <input type="number" step="0.01" min="0.01" name="paint_coverage" value="{{ s.paint_coverage }}" required>
+    </label>
+    <label>سكينة المعجون
+      <input type="number" step="0.01" min="0.01" name="putty_coverage" value="{{ s.putty_coverage }}" required>
+    </label>
+    <label>السيلر (للوش)
+      <input type="number" step="0.01" min="0.01" name="sealer_coverage" value="{{ s.sealer_coverage }}" required>
+    </label>
+  </div>
+
+  <h3>أسعار ثابتة</h3>
+  <div class="form-row">
+    <label>سعر بستلة السيلر
+      <input type="number" step="0.01" min="0.01" name="sealer_price" value="{{ s.sealer_price }}" required>
+    </label>
+    <label>السنفرة (للشقة)
+      <input type="number" step="0.01" min="0.01" name="sanding_cost" value="{{ s.sanding_cost }}" required>
+    </label>
+    <label>التيب (للشقة)
+      <input type="number" step="0.01" min="0.01" name="tape_cost" value="{{ s.tape_cost }}" required>
+    </label>
+  </div>
+
+  <h3>العمالة (جنيه/م²)</h3>
+  <div class="form-row">
+    <label>تجديد
+      <input type="number" step="0.01" min="0.01" name="labor_renovation" value="{{ s.labor_renovation }}" required>
+    </label>
+    <label>تأسيس وتشطيب
+      <input type="number" step="0.01" min="0.01" name="labor_plastering" value="{{ s.labor_plastering }}" required>
+    </label>
+  </div>
+
+  <h3>مساحات الفتحات (م²)</h3>
+  <div class="form-row">
+    <label>الباب
+      <input type="number" step="0.01" min="0.01" name="door_area" value="{{ s.door_area }}" required>
+    </label>
+    <label>الشباك
+      <input type="number" step="0.01" min="0.01" name="window_area" value="{{ s.window_area }}" required>
+    </label>
+  </div>
+
+  <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+</form>
+{% endblock %}

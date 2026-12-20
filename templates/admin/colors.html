@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}إدارة الألوان{% endblock %}
+
+{% block content %}
+{% set cat_labels = {'warm': 'دافئ', 'cool': 'بارد', 'neutral': 'محايد'} %}
+
+<h2 class="page-title">إدارة الألوان ({{ colors|length }})</h2>
+
+<form method="post" action="{{ url_for('admin_add_color') }}" class="card form-card">
+  <h3>إضافة لون جديد</h3>
+  <div class="form-row">
+    <label>كود RAL
+      <input type="text" name="ral_code" placeholder="RAL 9010" required>
+    </label>
+    <label>الاسم
+      <input type="text" name="name" placeholder="Pure white" required>
+    </label>
+    <label>HEX
+      <input type="text" name="hex_code" placeholder="#F1ECE1" maxlength="7" required>
+    </label>
+    <label>الفئة
+      <select name="category">
+        <option value="warm">دافئ</option>
+        <option value="cool">بارد</option>
+        <option value="neutral">محايد</option>
+      </select>
+    </label>
+  </div>
+  <button type="submit" class="btn btn-primary">إضافة</button>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>اللون</th><th>كود RAL</th><th>الاسم</th><th>HEX</th><th>الفئة</th><th>إجراءات</th></tr>
+    </thead>
+    <tbody>
+      {% for c in colors %}
+      <tr>
+        <td><span class="color-circle small" style="background: {{ c.hex_code }};"></span></td>
+        <td><input form="edit{{ c.id }}" type="text" name="ral_code" value="{{ c.ral_code }}" required></td>
+        <td><input form="edit{{ c.id }}" type="text" name="name" value="{{ c.name }}" required></td>
+        <td><input form="edit{{ c.id }}" type="text" name="hex_code" value="{{ c.hex_code }}" maxlength="7" required></td>
+        <td>
+          <select form="edit{{ c.id }}" name="category">
+            {% for key, label in cat_labels.items() %}
+            <option value="{{ key }}" {{ 'selected' if c.category == key }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td class="actions">
+          <button form="edit{{ c.id }}" type="submit" class="btn btn-small">حفظ</button>
+          <button form="del{{ c.id }}" type="submit" class="btn btn-small btn-danger"
+                  onclick="return confirm('تحذف اللون ده؟');">حذف</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{# الفورمات برا الجدول (HTML مش بيقبل form جوه tr) #}
+{% for c in colors %}
+<form id="edit{{ c.id }}" method="post" action="{{ url_for('admin_edit_color', color_id=c.id) }}"></form>
+<form id="del{{ c.id }}" method="post" action="{{ url_for('admin_delete_color', color_id=c.id) }}"></form>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}طلبات العملاء{% endblock %}
+
+{% block content %}
+{% set tier_labels = {'economic': 'اقتصادي', 'standard': 'متوسط', 'luxury': 'عالي'} %}
+{% set work_labels = {'plastering': 'تأسيس وتشطيب', 'renovation': 'تجديد'} %}
+{% set room_labels = {'bedroom': 'غرفة نوم', 'reception': 'ريسبشن', 'bathroom': 'حمام', 'kitchen': 'مطبخ'} %}
+
+<h2 class="page-title">طلبات العملاء ({{ requests|length }})</h2>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th><th>الاسم</th><th>الهاتف</th><th>الشغل</th><th>الفئة</th>
+        <th>الغرف</th><th>المساحة</th><th>الإجمالي</th><th>التاريخ</th><th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.customer_name }}</td>
+        <td><a href="tel:{{ r.phone }}">{{ r.phone }}</a></td>
+        <td>{{ work_labels.get(r.work_type, r.work_type) }}</td>
+        <td>{{ tier_labels.get(r.paint_type, r.paint_type) }}</td>
+        <td>
+          {% for room in r.rooms %}
+            <div class="room-line">{{ room_labels.get(room.room_type, room.room_type) }}
+              {{ room.length_m|round(2) }}×{{ room.width_m|round(2) }}{% if room.height_m|float > 0 %}×{{ room.height_m|round(2) }}{% endif %}</div>
+          {% endfor %}
+        </td>
+        <td>{{ r.total_area }} م²</td>
+        <td>{{ r.total_cost }} جنيه</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td class="actions">
+          <a class="btn btn-small" href="{{ url_for('quote_pdf', request_id=r.id) }}">PDF</a>
+          <form method="post" action="{{ url_for('admin_delete_request', request_id=r.id) }}"
+                onsubmit="return confirm('متأكد إنك عايز تحذف الطلب ده؟');">
+            <button type="submit" class="btn btn-small btn-danger">حذف</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10">لا توجد طلبات بعد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

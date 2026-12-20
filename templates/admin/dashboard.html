@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<h2 class="page-title">لوحة التحكم</h2>
+
+<section class="stats">
+  <div class="card stat">
+    <span class="stat-num">{{ stats.total }}</span>
+    <span>إجمالي الطلبات</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-num">{{ stats.revenue }}</span>
+    <span>إجمالي قيمة التقديرات (جنيه)</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-num">{{ colors_count }}</span>
+    <span>عدد الألوان</span>
+  </div>
+</section>
+
+<h3>آخر 5 طلبات</h3>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>الإجمالي</th><th>التاريخ</th></tr>
+    </thead>
+    <tbody>
+      {% for r in latest %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.customer_name }}</td>
+        <td>{{ r.phone }}</td>
+        <td>{{ r.total_cost }} جنيه</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">لا توجد طلبات بعد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
